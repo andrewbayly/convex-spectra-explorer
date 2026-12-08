@@ -17,8 +17,8 @@ arrangement and the count.
 - Type 1-even, Type 1-odd
 - Type 2, 2-sliced, 2-double, 2-half, 2-double-mod
 - **Type 2-double-trim** — not on the sheet; contributed by Andrew Bayly. Trimming a small
-  triangle off the Type 2-double piece keeps its old arrangements and adds every even count
-  from 2k+2 (every count from 2 when k = 1).
+  triangle off the Type 2-double piece keeps its old arrangements and extends the spectrum
+  to every count from 2k on.
 - Type 3, 3-half, 3-special, 3-half-special, 3-double-sliced, 3-double-sliced-special, 3-triple
 - Type 4
 

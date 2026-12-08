@@ -365,14 +365,14 @@ function t2dmbuild(k,c){const m=2*k+3,h=(m-1)/2,out=[],add=(i,rot,T)=>out.push({
   else{for(let i=0;i<h;i++)add(i,Math.PI/2+2*Math.PI*i/m,[0,0]);for(let i=0;i<h;i++)add(i+h,Math.PI/2+2*Math.PI*i/m+Math.PI,[-1,0])}
   return out}
 function t2trim(i,m,T){const P=t2dbl(i,m,T);P.splice(m+2,1);return P}
-const t2dtcount=(k,s)=>k===1?s+1:s<=2?2*k+s-1:2*k+2+2*(s-3);
+const t2dtcount=(k,s)=>2*k+s-1;
 function t2dtbuild(k,s){const m=2*k+1,n=t2dtcount(k,s),out=[],add=(i,T,role)=>out.push({pts:t2trim(i,m,T),T,d:((i%(2*m))+2*m)%(2*m),m:0,role});
   if(n===2*k){for(let i=0;i<k;i++)add(1+2*i,[0,0],'c');for(let i=0;i<k;i++)add(m+1+2*i,[-1,0],'c');return out}
   if(n===2*k+1){for(let i=0;i<m;i++)add(2*i,[0,0],'c');return out}
-  const L=k===1?n-3:n-2*k-1,u=j=>[Math.cos(j*Math.PI/m),Math.sin(j*Math.PI/m)],vs=[[0,0]];
+  const L=n-2*k-1,u=j=>[Math.cos(j*Math.PI/m),Math.sin(j*Math.PI/m)],vs=[[0,0]];
   for(let t=0;t<L;t++){const e=u(t%2?1:0),p=vs[vs.length-1];vs.push([p[0]+e[0],p[1]+e[1]])}
   for(let i=0;i<(m+1)/2;i++)add(2*i,vs[0],'c');
-  if(L%2)for(let i=0;i<(m+1)/2;i++)add(m+2*i,vs[L],'c');else for(const r of [0,4])add(r,vs[L],'c');
+  if(L%2)for(let i=0;i<(m+1)/2;i++)add(m+2*i,vs[L],'c');else{add(0,vs[L],'c');for(let i=0;i<k;i++)add(m+1+2*i,vs[L],'c')}
   for(let t=1;t<L;t++)add(t%2?m:0,vs[t],'z');
   return out}
 /* ---------- Type 4 ---------- */
@@ -394,7 +394,7 @@ function t4build(k,r,s,c=T4C){const M=k+2,N=2*M,{u,V,piece}=t4tools(M,c),e=s-1,k
   return out}
 function arrangement(p){
   if(p.type==='2dt'){const n=2*(2*p.k+1),c=t2dtcount(p.k,p.s);
-    return{pieces:t2dtbuild(p.k,p.s),k:p.k,n,N:n,count:c,formula:p.k===1?`k = 1: every count from 2 on: <b>${c}</b>`:`{2k, 2k+1} ∪ {2k+2+2j} with k = ${p.k}: <b>${c}</b>`}}
+    return{pieces:t2dtbuild(p.k,p.s),k:p.k,n,N:n,count:c,formula:`every count from 2k = ${2*p.k} on: <b>${c}</b>`}}
   if(p.type==='2dm'){const n=2*p.k+3,c=2*p.k+1+p.s;
     return{pieces:t2dmbuild(p.k,p.s-1),k:p.k,n,N:2*n,count:c,formula:`{2k+2, 2k+3} with k = ${p.k}: <b>${c}</b>`}}
   if(p.type==='2h'){const n=2*(p.k+3),c=4*p.s+4*((p.k+2)*p.j-1);
@@ -555,7 +555,7 @@ function drawChips(){
   if(st.type==='3t'){for(let k=1;k<=6;k++){addv(4*k+2,{k,r:1});addv(4*(4*k+2),{k,r:2})}
     $('specp').textContent=`Each k has a finite spectrum {4k+2, 4(4k+2)}. The chips list it for k = 1 to 6; click one to see it.`}
   else if(st.type==='2dt'){for(let s=1;s<=12;s++)addv(t2dtcount(st.k,s),{s});
-    $('specp').textContent=st.k===1?'With k = 1 every count from 2 on works. Click one to see it.':`For this piece: 2k = ${2*st.k}, 2k+1 = ${2*st.k+1}, and every even number from 2k+2 = ${2*st.k+2} on. Click one to see it.`}
+    $('specp').textContent=`For this piece every count from 2k = ${2*st.k} on works. Click one to see it.`}
   else if(st.type==='2dm'){for(let s=1;s<=2;s++)addv(2*st.k+1+s,{s});
     $('specp').textContent=`The sheet’s spectrum for this piece: {2k+2, 2k+3} = {${2*st.k+2}, ${2*st.k+3}}. Click one to see it.`}
   else if(st.type==='2h'){const b=4*((st.k+2)*st.j-1);for(let s=1;s<=40;s++)addv(4*s+b,{s});
@@ -612,8 +612,8 @@ const NOTES={
   'The spectrum is finite. From r = 3 on, points along the edges of an outline carry only two pieces, and each stretch adds 4r pieces; neither splits into triples. Both tilings were checked numerically for k ≤ 4: all triples congruent, no overlaps, union equals its convex hull.'],
  '2dt':['Not on the sheet: an extra Type contributed by Andrew Bayly. Take the Type 2-double piece and trim off the small triangle at its sharp end, where two unit edges meet at an angle of π − π/(2k+1): replace them by the straight chord. Type 2-double-mod grows the tile and shrinks the spectrum; trimming shrinks the tile and grows it.',
   'All three Type 2-double arrangements (2k, 2k+1, 2k+2) survive: every trimmed corner lies on the outline, and cutting it off leaves the shape convex.',
-  'New, general case: a zigzag of 2j+1 unit edges alternating between two neighbouring directions. Half a pinwheel (k+1 pieces) sits at each end, and one piece at every inner corner of the zigzag; the trimmed chords line up into the long straight top and bottom edges. That gives every even number 2k+2+2j.',
-  'First case, k = 1: the zigzag may also have even length, with the far end turned differently, so every count from 2 on is reached. All arrangements checked numerically for k ≤ 6 (k = 1 up to 12 pieces): no overlaps, union equals its convex hull.'],
+  'New: a zigzag of L unit edges alternating between two neighbouring directions, with one piece at every inner corner and half a pinwheel (k+1 pieces) at each end; the trimmed chords line up into the long straight top and bottom edges. When L is odd the far end is the usual half pinwheel; when L is even it is turned differently (one piece pointing back along the zigzag, k pieces as before). That gives 2k+1+L for every L ≥ 1, so with 2k and 2k+1 the spectrum is every count from 2k on.',
+  'Checked numerically for k ≤ 6 and the first twelve counts of each: all pieces congruent, no overlaps, union equals its convex hull.'],
  '2dm':['The polygon is the regular (2k+3)-gon, an odd polygon. From its centre, a zigzag of 2k+2 unit edges, turning by π/(2k+3) each step and symmetric about the apothem, reaches exactly the middle of a side; that fixes the side length at 2·tan(π/(2k+3))·cot(π/(4k+6)).',
   'The piece is the wedge between two neighbouring zigzags: zigzag, half a side, a corner, half the next side, the next zigzag back. The zigzags are what make it a “double crescent”: the dashed outline in the sheet’s sample runs between them.',
   '2k + 3: the pieces turned by 2π/(2k+3) about the centre fill the regular (2k+3)-gon.',
